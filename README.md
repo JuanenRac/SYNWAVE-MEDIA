@@ -62,14 +62,17 @@ It feeds SYNWAVE-ENCODER and follows the contracts of SYNWAVE-CORE. Which ingest
 
 ## 🔧 What is here today
 
-A bounded sample buffer in C++ that counts what it has to drop, with tests.
+- A bounded sample buffer in C++ that counts what it has to drop, with tests.
+- A high-quality resampler (polyphase, Kaiser window) from the usual input rates (32, 44.1, 48, 88.2 and 96 kHz) to 192 kHz or the rate the encoder asks for, with a declared latency, settings from a configuration text and host tests on synthetic signals. See `docs/RESAMPLER.md`, which also fixes the format of the frames handed to SYNWAVE-ENCODER.
+
+Nothing has run on SYNWAVE hardware.
 
 ## 📊 Project status
 
 | Item | State |
 |---|---|
 | Skeleton, tests and CI | 🟡 |
-| Features | 💡 |
+| Features | 🟡 |
 | Validation on real hardware | 🔴 |
 
 🟡 started, 💡 planned, 🔴 not done.

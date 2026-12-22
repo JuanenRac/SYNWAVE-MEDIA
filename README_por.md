@@ -62,14 +62,17 @@ Alimenta o SYNWAVE-ENCODER e segue os contratos do SYNWAVE-CORE. Os protocolos d
 
 ## 🔧 O que existe hoje
 
-Um buffer de amostras limitado em C++ que conta o que tem de descartar, com testes.
+- Um buffer de amostras limitado em C++ que conta o que tem de descartar, com testes.
+- Um reamostrador de alta qualidade (polifásico, janela de Kaiser) das taxas de entrada habituais (32, 44,1, 48, 88,2 e 96 kHz) para 192 kHz ou a taxa que o codificador pedir, com latência declarada, definições lidas de um texto de configuração e testes no computador com sinais sintéticos. Veja `docs/RESAMPLER.md`, que também fixa o formato das tramas entregues ao SYNWAVE-ENCODER.
+
+Ainda nada correu em hardware SYNWAVE.
 
 ## 📊 Estado do projeto
 
 | Item | Estado |
 |---|---|
 | Esqueleto, testes e CI | 🟡 |
-| Funcionalidades | 💡 |
+| Funcionalidades | 🟡 |
 | Validação em hardware real | 🔴 |
 
 🟡 iniciado, 💡 previsto, 🔴 por fazer.
