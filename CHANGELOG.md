@@ -10,6 +10,7 @@ All notable changes to this project are documented here.
 - Resampler settings (`include/synwave/resampler_config.hpp`, example in `docs/examples/resampler.conf`): input and output rates, pass-band edge, stop-band attenuation and the largest up-sampling factor, with validation and a configuration text reader.
 - `docs/RESAMPLER.md`: the design, the measured figures and the format of the frames handed to SYNWAVE-ENCODER (planar 32-bit floats between -1 and +1, one array per channel, no code shared between the two repositories).
 - Host tests on synthetic signals with a fixed seed: response flat within 0.1 dB up to 15 kHz, image rejection, THD+N of a 1 kHz tone, latency, output length, independence from the block size, reset, pass-through, invalid settings and the configuration reader.
+- Host tests of the limits and failures of the resampler (`tests/test_media_limits.cpp`): the edges of every accepted range, a filter that is too large, the minimum filter length, extreme rates, silence, empty and one-sample blocks, a reset in the middle of a stream, the stereo wrapper with refused and mono input, and the edges of the configuration reader; and more cases for the bounded sample buffer (capacity one, order over many wraps, room reused after a pop).
 
 ### Changed
 
