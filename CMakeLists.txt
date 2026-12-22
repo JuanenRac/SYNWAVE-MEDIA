@@ -15,6 +15,14 @@ else()
 endif()
 
 enable_testing()
-add_executable(test_sample_buffer tests/test_sample_buffer.cpp)
-target_include_directories(test_sample_buffer PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
-add_test(NAME test_sample_buffer COMMAND test_sample_buffer)
+
+function(synwave_test name)
+  add_executable(${name} tests/${name}.cpp)
+  target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include" "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+  add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+synwave_test(test_sample_buffer)
+synwave_test(test_resampler)
+synwave_test(test_resampler_config)
+target_compile_definitions(test_resampler_config PRIVATE SYNWAVE_MEDIA_EXAMPLE_CONF="${CMAKE_CURRENT_SOURCE_DIR}/docs/examples/resampler.conf")
