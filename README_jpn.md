@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B20-5E656E.svg" alt="Language: C++20">
-  <img src="https://img.shields.io/badge/Version-0.0.1-D90429.svg" alt="Version: 0.0.1">
+  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,7 +40,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| バージョン | `0.0.1` |
+| バージョン | `0.0.2` |
 | 成熟度 | 骨組み |
 | 技術構成 | C++20 |
 | 対象 | 演算モジュール上の Linux |
@@ -58,7 +58,7 @@ SYNWAVE は、外部増幅器向けの小信号 RF 出力を持つデジタル F
   <img src="images/architecture.svg" alt="アーキテクチャ" width="100%">
 </p>
 
-SYNWAVE-ENCODER にデータを渡し、SYNWAVE-CORE の契約に従います。対応する取り込みプロトコルは未定です。
+SYNWAVE-ENCODER に音声を供給し、SYNWAVE-CORE の契約に従います。最初の版の入力は RTP、AES67、SRT、Icecast/HTTP と、符号化済みの DAB ストリーム（ETI と EDI）です。AES3、アナログ音声、MPX はオプションモジュールから入ります。
 
 ## 🔧 現時点の内容
 
