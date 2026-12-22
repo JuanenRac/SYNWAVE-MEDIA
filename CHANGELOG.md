@@ -4,7 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- High-quality audio resampler (`include/synwave/resampler.hpp`): a polyphase Kaiser-windowed sinc filter for one channel (`Resampler`) or two (`StereoResampler`), from 32, 44.1, 48, 88.2 or 96 kHz to 192 kHz or any rate the encoder asks for, with a fixed, declared latency and an exact pass-through when the rates are equal.
+- Resampler settings (`include/synwave/resampler_config.hpp`, example in `docs/examples/resampler.conf`): input and output rates, pass-band edge, stop-band attenuation and the largest up-sampling factor, with validation and a configuration text reader.
+- `docs/RESAMPLER.md`: the design, the measured figures and the format of the frames handed to SYNWAVE-ENCODER (planar 32-bit floats between -1 and +1, one array per channel, no code shared between the two repositories).
+- Host tests on synthetic signals with a fixed seed: response flat within 0.1 dB up to 15 kHz, image rejection, THD+N of a 1 kHz tone, latency, output length, independence from the block size, reset, pass-through, invalid settings and the configuration reader.
+
 ### Changed
+
+- The tests share a small helper header (`tests/check.hpp`).
 
 - The name and e-mail of the author are now in the file headers and in an author section of the README in the eight languages.
 - README (eight languages): SYNWAVE-UPDATER added to the related repositories.

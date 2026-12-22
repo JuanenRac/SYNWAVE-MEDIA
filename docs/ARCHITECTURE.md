@@ -8,6 +8,9 @@ Flow: Sources (audio and metadata) -> SYNWAVE-MEDIA (bounded buffers) -> SYNWAVE
 
 ## Today
 
-A bounded sample buffer in C++ that counts what it has to drop, with tests.
+- A bounded sample buffer in C++ that counts what it has to drop, with tests.
+- A high-quality resampler (polyphase, Kaiser window) from the usual input rates (32, 44.1, 48, 88.2 and 96 kHz) to 192 kHz or the rate the encoder asks for, with a declared latency, settings from a configuration text and host tests on synthetic signals. See `docs/RESAMPLER.md`, which also fixes the format of the frames handed to SYNWAVE-ENCODER.
+
+Nothing has run on SYNWAVE hardware.
 
 ![Architecture](../images/architecture.svg)
