@@ -62,14 +62,17 @@ Alimenta a SYNWAVE-ENCODER y sigue los contratos de SYNWAVE-CORE. Los protocolos
 
 ## 🔧 Qué hay hoy
 
-Un búfer de muestras acotado en C++ que cuenta lo que tiene que descartar, con pruebas.
+- Un búfer de muestras acotado en C++ que cuenta lo que tiene que descartar, con pruebas.
+- Un remuestreador de alta calidad (polifásico, ventana Kaiser) desde las frecuencias de entrada habituales (32, 44,1, 48, 88,2 y 96 kHz) hasta 192 kHz o la frecuencia que pida el codificador, con latencia declarada, ajustes desde un texto de configuración y pruebas en el equipo anfitrión con señales sintéticas. Véase `docs/RESAMPLER.md`, que también fija el formato de las tramas que se entregan a SYNWAVE-ENCODER.
+
+Nada se ha ejecutado en hardware SYNWAVE.
 
 ## 📊 Estado del proyecto
 
 | Elemento | Estado |
 |---|---|
 | Esqueleto, pruebas y CI | 🟡 |
-| Funciones | 💡 |
+| Funciones | 🟡 |
 | Validación en hardware real | 🔴 |
 
 🟡 empezado, 💡 previsto, 🔴 sin hacer.

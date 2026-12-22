@@ -13,6 +13,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- README in eight languages: what the repository holds today (the resampler and its documentation) and its features marked as started.
 - The tests share a small helper header (`tests/check.hpp`).
 
 - The name and e-mail of the author are now in the file headers and in an author section of the README in the eight languages.

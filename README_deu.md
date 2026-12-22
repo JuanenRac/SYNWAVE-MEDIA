@@ -62,14 +62,17 @@ Es beliefert SYNWAVE-ENCODER und folgt den Verträgen von SYNWAVE-CORE. Welche E
 
 ## 🔧 Was heute vorhanden ist
 
-Ein begrenzter Sample-Puffer in C++, der Verworfenes zählt, mit Tests.
+- Ein begrenzter Sample-Puffer in C++, der Verworfenes zählt, mit Tests.
+- Ein hochwertiger Resampler (polyphasig, Kaiser-Fenster) von den üblichen Eingangsraten (32, 44,1, 48, 88,2 und 96 kHz) auf 192 kHz oder die vom Encoder verlangte Rate, mit angegebener Latenz, Einstellungen aus einem Konfigurationstext und Host-Tests mit synthetischen Signalen. Siehe `docs/RESAMPLER.md`; dort ist auch das Format der Frames festgelegt, die an SYNWAVE-ENCODER übergeben werden.
+
+Auf SYNWAVE-Hardware ist noch nichts gelaufen.
 
 ## 📊 Projektstatus
 
 | Punkt | Stand |
 |---|---|
 | Grundgerüst, Tests und CI | 🟡 |
-| Funktionen | 💡 |
+| Funktionen | 🟡 |
 | Prüfung auf echter Hardware | 🔴 |
 
 🟡 begonnen, 💡 geplant, 🔴 nicht erfolgt.

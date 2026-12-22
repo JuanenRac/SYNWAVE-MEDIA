@@ -62,14 +62,17 @@ Alimenta SYNWAVE-ENCODER e segue i contratti di SYNWAVE-CORE. I protocolli di ac
 
 ## 🔧 Cosa c'è oggi
 
-Un buffer di campioni limitato in C++ che conta ciò che deve scartare, con test.
+- Un buffer di campioni limitato in C++ che conta ciò che deve scartare, con test.
+- Un ricampionatore di alta qualità (polifase, finestra di Kaiser) dalle frequenze di ingresso usuali (32, 44,1, 48, 88,2 e 96 kHz) a 192 kHz o alla frequenza richiesta dall'encoder, con latenza dichiarata, impostazioni da un testo di configurazione e test sull'host con segnali sintetici. Vedi `docs/RESAMPLER.md`, che fissa anche il formato delle trame consegnate a SYNWAVE-ENCODER.
+
+Nulla è ancora stato eseguito su hardware SYNWAVE.
 
 ## 📊 Stato del progetto
 
 | Voce | Stato |
 |---|---|
 | Scheletro, test e CI | 🟡 |
-| Funzioni | 💡 |
+| Funzioni | 🟡 |
 | Validazione su hardware reale | 🔴 |
 
 🟡 avviato, 💡 previsto, 🔴 non fatto.
