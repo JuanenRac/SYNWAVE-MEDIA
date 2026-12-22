@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.2] - First release
+
 ### Added
 
 - High-quality audio resampler (`include/synwave/resampler.hpp`): a polyphase Kaiser-windowed sinc filter for one channel (`Resampler`) or two (`StereoResampler`), from 32, 44.1, 48, 88.2 or 96 kHz to 192 kHz or any rate the encoder asks for, with a fixed, declared latency and an exact pass-through when the rates are equal.

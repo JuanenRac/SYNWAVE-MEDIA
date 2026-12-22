@@ -2,7 +2,7 @@
 
 Media ingest: sources, buffers, resampling and metadata before encoding.
 
-It feeds SYNWAVE-ENCODER and follows the contracts of SYNWAVE-CORE. Which ingest protocols it will accept is still to be decided.
+It feeds SYNWAVE-ENCODER and follows the contracts of SYNWAVE-CORE. The inputs of the first version are RTP, AES67, SRT and Icecast/HTTP, plus DAB streams already coded (ETI and EDI); AES3, analogue audio and MPX come through optional modules.
 
 Flow: Sources (audio and metadata) -> SYNWAVE-MEDIA (bounded buffers) -> SYNWAVE-ENCODER (samples).
 

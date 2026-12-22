@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B20-5E656E.svg" alt="Language: C++20">
-  <img src="https://img.shields.io/badge/Version-0.0.1-D90429.svg" alt="Version: 0.0.1">
+  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,7 +40,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Versión | `0.0.1` |
+| Versión | `0.0.2` |
 | Madurez | Esqueleto |
 | Tecnología | C++20 |
 | Destino | Linux en el módulo de cómputo |
@@ -58,7 +58,7 @@ SYNWAVE es un proyecto de transmisor y excitador digital FM (87-108 MHz) y DAB (
   <img src="images/architecture.svg" alt="Arquitectura" width="100%">
 </p>
 
-Alimenta a SYNWAVE-ENCODER y sigue los contratos de SYNWAVE-CORE. Los protocolos de ingesta que admitirá están por decidir.
+Alimenta a SYNWAVE-ENCODER y sigue los contratos de SYNWAVE-CORE. Las entradas de la primera versión son RTP, AES67, SRT e Icecast/HTTP, además de flujos DAB ya codificados (ETI y EDI); AES3, audio analógico y MPX entran por módulos opcionales.
 
 ## 🔧 Qué hay hoy
 
