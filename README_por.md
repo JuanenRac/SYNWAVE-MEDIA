@@ -64,6 +64,7 @@ Alimenta o SYNWAVE-ENCODER e segue os contratos do SYNWAVE-CORE. As entradas da 
 
 - Um buffer de amostras limitado em C++ que conta o que tem de descartar, com testes.
 - Um reamostrador de alta qualidade (polifásico, janela de Kaiser) das taxas de entrada habituais (32, 44,1, 48, 88,2 e 96 kHz) para 192 kHz ou a taxa que o codificador pedir, com latência declarada, definições lidas de um texto de configuração e testes no computador com sinais sintéticos. Veja `docs/RESAMPLER.md`, que também fixa o formato das tramas entregues ao SYNWAVE-ENCODER.
+- Um serviço executa continuamente a cadeia de entrada (tom de teste, ficheiro em ciclo ou TCP) e corrige o desvio de relógio de uma fonte em direto; o desvio foi experimentado com um relógio simulado.
 
 Ainda nada correu em hardware SYNWAVE.
 

@@ -64,6 +64,7 @@ Il alimente SYNWAVE-ENCODER et suit les contrats de SYNWAVE-CORE. Les entrées d
 
 - Un tampon d'échantillons borné en C++ qui compte ce qu'il doit rejeter, avec des tests.
 - Un rééchantillonneur de haute qualité (polyphasé, fenêtre de Kaiser) des fréquences d'entrée usuelles (32, 44,1, 48, 88,2 et 96 kHz) vers 192 kHz ou la fréquence demandée par l'encodeur, avec une latence déclarée, des réglages lus dans un texte de configuration et des tests sur machine hôte avec des signaux synthétiques. Voir `docs/RESAMPLER.md`, qui fixe aussi le format des trames remises à SYNWAVE-ENCODER.
+- Un service fait tourner la chaîne d'entrée en continu (tonalité de test, fichier en boucle ou TCP) et corrige la dérive d'horloge d'une source en direct ; la dérive a été essayée avec une horloge simulée.
 
 Rien n'a encore tourné sur du matériel SYNWAVE.
 

@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- README (eight languages) brought up to date from the shared sources: what is here today and the features row of the status table now say what is in the repository.
+
 ### Added
 
 - Audio input service `synwave-mediad` (`tools/synwave_mediad.cpp`, `include/synwave/service.hpp`, guide in `docs/RUNNING.md`): settings file, PCM from a test tone, a looped file or TCP, resampling, output to a file or TCP, level and silence alarm, state file and clean stop.
