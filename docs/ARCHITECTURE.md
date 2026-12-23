@@ -13,4 +13,8 @@ Flow: Sources (audio and metadata) -> SYNWAVE-MEDIA (bounded buffers) -> SYNWAVE
 
 Nothing has run on SYNWAVE hardware.
 
+## Service
+
+`synwave-mediad` (`include/synwave/service.hpp`) runs the input chain continuously: source, drift correction, resampler, outputs and state. See `docs/RUNNING.md`.
+
 ![Architecture](../images/architecture.svg)

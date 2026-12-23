@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Audio input service `synwave-mediad` (`tools/synwave_mediad.cpp`, `include/synwave/service.hpp`, guide in `docs/RUNNING.md`): settings file, PCM from a test tone, a looped file or TCP, resampling, output to a file or TCP, level and silence alarm, state file and clean stop.
+- Compensation of the clock drift of a live source (`include/synwave/drift.hpp`): the buffer level steers a small correction of the reading speed, reported in parts per million. Tested on a simulated clock only.
+- Host tests of the drift control and of the service with temporary files and the loopback address.
+
 ## [0.0.2] - First release
 
 ### Added

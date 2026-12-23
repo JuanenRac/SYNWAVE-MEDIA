@@ -1,0 +1,18 @@
+# systemd unit for synwave-mediad. Adjust the paths.
+[Unit]
+Description=SYNWAVE audio input service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/synwave/bin/synwave-mediad --config /etc/synwave/mediad.conf
+Restart=always
+RestartSec=2
+DynamicUser=yes
+StateDirectory=synwave-mediad
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
