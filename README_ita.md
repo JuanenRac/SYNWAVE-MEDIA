@@ -64,6 +64,7 @@ Alimenta SYNWAVE-ENCODER e segue i contratti di SYNWAVE-CORE. Gli ingressi della
 
 - Un buffer di campioni limitato in C++ che conta ciò che deve scartare, con test.
 - Un ricampionatore di alta qualità (polifase, finestra di Kaiser) dalle frequenze di ingresso usuali (32, 44,1, 48, 88,2 e 96 kHz) a 192 kHz o alla frequenza richiesta dall'encoder, con latenza dichiarata, impostazioni da un testo di configurazione e test sull'host con segnali sintetici. Vedi `docs/RESAMPLER.md`, che fissa anche il formato delle trame consegnate a SYNWAVE-ENCODER.
+- Un servizio esegue in continuo la catena di ingresso (tono di prova, file in ciclo o TCP) e corregge la deriva di clock di una sorgente dal vivo; la deriva è stata provata con un orologio simulato.
 
 Nulla è ancora stato eseguito su hardware SYNWAVE.
 

@@ -64,6 +64,7 @@ Es speist SYNWAVE-ENCODER und folgt den Verträgen von SYNWAVE-CORE. Die Eingän
 
 - Ein begrenzter Sample-Puffer in C++, der Verworfenes zählt, mit Tests.
 - Ein hochwertiger Resampler (polyphasig, Kaiser-Fenster) von den üblichen Eingangsraten (32, 44,1, 48, 88,2 und 96 kHz) auf 192 kHz oder die vom Encoder verlangte Rate, mit angegebener Latenz, Einstellungen aus einem Konfigurationstext und Host-Tests mit synthetischen Signalen. Siehe `docs/RESAMPLER.md`; dort ist auch das Format der Frames festgelegt, die an SYNWAVE-ENCODER übergeben werden.
+- Ein Dienst betreibt die Eingangskette fortlaufend (Testton, Datei in Schleife oder TCP) und gleicht die Taktdrift einer Live-Quelle aus; die Drift wurde mit einer simulierten Uhr erprobt.
 
 Auf SYNWAVE-Hardware ist noch nichts gelaufen.
 
