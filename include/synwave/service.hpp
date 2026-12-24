@@ -285,6 +285,9 @@ inline std::string parse_config(std::string_view source, Config& config) {
     if (c.output_rtp && c.resampler.output_rate_hz % 1000 != 0) {
         return "output_rtp needs an output_sample_rate_hz that is a multiple of 1000";
     }
+    if (c.failover && c.backup_input.rfind("rtp:", 0) == 0 && c.input_format == Format::F32) {
+        return "an rtp backup_input needs input_format s16 or s24";
+    }
     if (c.failover && c.backup_input.empty() && c.emergency_file.empty()) {
         return "failover needs a backup_input or an emergency_file";
     }
@@ -728,6 +731,9 @@ private:
             if (!parse_input(config_.backup_input, other)) {
                 return "bad backup_input";
             }
+            if (!other.input_url && !other.input_srt) {
+                other.decoder.clear();  // only compressed streams go through it
+            }
             backup_ = std::make_unique<Input>();
             const std::string problem = backup_->open(other, directory_);
             if (!problem.empty()) {
@@ -737,6 +743,7 @@ private:
         if (!config_.emergency_file.empty()) {
             Config other = config_;
             parse_input("file:" + config_.emergency_file, other);
+            other.decoder.clear();
             emergency_ = std::make_unique<Input>();
             const std::string problem = emergency_->open(other, directory_);
             if (!problem.empty()) {

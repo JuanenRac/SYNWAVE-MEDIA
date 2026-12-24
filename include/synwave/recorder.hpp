@@ -167,6 +167,15 @@ public:
         return true;
     }
 
+    // Closes a segment whose time is over, also when its stream went quiet.
+    void roll(std::int64_t now_ms) {
+        for (Open& one : open_) {
+            if (one.running && now_ms - one.segment.start_ms >= static_cast<std::int64_t>(settings_.segment_s) * 1000) {
+                finish(one);
+            }
+        }
+    }
+
     // Closes the open segments; the next write starts new ones.
     void close() {
         for (Open& one : open_) {
@@ -417,8 +426,8 @@ private:
             while (!fits(size)) {
                 std::size_t oldest = closed_.size();
                 for (std::size_t i = 0; i < closed_.size(); ++i) {
-                    if ((protected_too || !marked(closed_[i])) &&
-                        (oldest == closed_.size() || closed_[i].start_ms < closed_[oldest].start_ms)) {
+                    if ((oldest == closed_.size() || closed_[i].start_ms < closed_[oldest].start_ms) &&
+                        (protected_too || !marked(closed_[i]))) {
                         oldest = i;
                     }
                 }

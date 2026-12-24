@@ -252,6 +252,7 @@ public:
             inputs_[i].feeder->poll(data, 1U << 20);
             take(i, data, now_ms);
         }
+        recorder_->roll(now_ms);
         if (now_ms - pruned_ms_ >= 60000 || now_ms < pruned_ms_) {
             pruned_ms_ = now_ms;
             recorder_->prune(now_ms);

@@ -102,7 +102,9 @@ int audio_is_a_wav_and_a_range_is_exported() {
     CHECK(r.write(0, block.data(), 400, kStart));
     CHECK(r.write(0, block.data(), 400, kStart + 1000));
     CHECK(!r.export_range(0, kStart * 2, "", "x").empty());  // the open segment is not copied
-    r.close();
+    r.roll(kStart + 9999);
+    CHECK(!r.export_range(0, kStart * 2, "", "x").empty());
+    r.roll(kStart + 10000);  // a quiet stream still gets its segment closed
     const auto list = r.list(0, kStart * 2);
     CHECK(list.size() == 1 && list[0].bytes == 844);
     const std::string wav = synwave::test::read_file((root / "d" / list[0].day / list[0].file).string().c_str());
