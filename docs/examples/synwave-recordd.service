@@ -1,0 +1,20 @@
+# systemd unit for synwave-recordd. Adjust the paths; give `directory` as /var/lib/synwave-recordd in the settings.
+# Its priority is low: it never competes with the signal.
+[Unit]
+Description=SYNWAVE recorder
+After=network.target synwave-mediad.service
+
+[Service]
+ExecStart=/opt/synwave/bin/synwave-recordd --config /etc/synwave/recordd.conf
+Restart=always
+RestartSec=5
+Nice=10
+IOSchedulingClass=idle
+DynamicUser=yes
+StateDirectory=synwave-recordd
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

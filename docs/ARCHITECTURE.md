@@ -19,6 +19,8 @@ Flow: Sources (audio and metadata) -> SYNWAVE-MEDIA (bounded buffers) -> SYNWAVE
 - A meter of the FM multiplex power after ITU-R BS.412 with a gain control, off unless enabled: a library only, the FM signal engine does not use it yet.
 - The network inputs are tried against simulated equipment on the loopback address and, in CI, against ffmpeg and an Icecast server, not against broadcast equipment.
 
+The service can change to a reserve input or an emergency file (`docs/FAILOVER.md`, off unless set), and `synwave-recordd`, a process of its own, records audio, ETI and EDI (`docs/RECORDER.md`). Both can be asked on the computer itself (`docs/LOCAL_API.md`).
+
 Nothing has run on SYNWAVE hardware.
 
 ![Architecture](../images/architecture.svg)
