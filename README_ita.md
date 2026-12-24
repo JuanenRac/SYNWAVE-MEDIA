@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Tecnologie | C++20 |
 | Destinazione | Linux sul modulo di calcolo |
 | Licenza | GPL-3.0-or-later |
-| Test | 7 (`ctest`) |
+| Test | 10 (`ctest`) |
 
 ## 📡 Che cos'è
 
@@ -65,7 +65,10 @@ Alimenta SYNWAVE-ENCODER e segue i contratti di SYNWAVE-CORE. Gli ingressi della
 
 - Un buffer di campioni limitato in C++ che conta ciò che deve scartare, con test.
 - Un ricampionatore di alta qualità (polifase, finestra di Kaiser) dalle frequenze di ingresso usuali (32, 44,1, 48, 88,2 e 96 kHz) a 192 kHz o alla frequenza richiesta dall'encoder, con latenza dichiarata, impostazioni da un testo di configurazione e test sull'host con segnali sintetici. Vedi `docs/RESAMPLER.md`, che fissa anche il formato delle trame consegnate a SYNWAVE-ENCODER.
-- Un servizio esegue in continuo la catena di ingresso (tono di prova, file in ciclo o TCP) e corregge la deriva di clock di una sorgente dal vivo; la deriva è stata provata con un orologio simulato.
+- Un servizio esegue in continuo la catena di ingresso (tono di prova, file in ciclo, TCP, RTP, Icecast/HTTP o SRT) e corregge la deriva di clock di una sorgente dal vivo; la deriva è stata provata con un orologio simulato.
+- Ingressi di rete: audio lineare via RTP (L16 o L24, unicast o multicast, con i pacchetti L24 / 48 kHz degli apparati AES67; PTP, SAP e SDP non sono implementati), Icecast e HTTP semplice (senza TLS) e SRT (solo dove è presente la libreria di sistema libsrt). C'è anche un'uscita RTP. I flussi compressi sono decodificati da un programma che l'utente sceglie e installa; non ne è incluso nessuno.
+- Un misuratore della potenza del multiplex FM secondo ITU-R BS.412 con un controllo di guadagno, spento finché non lo si attiva: è solo una libreria, il motore del segnale FM non la usa ancora.
+- Gli ingressi di rete sono provati contro apparati simulati sull'indirizzo di loopback e, in CI, contro ffmpeg e un server Icecast, non contro apparati di radiodiffusione.
 
 Nulla è ancora stato eseguito su hardware SYNWAVE.
 

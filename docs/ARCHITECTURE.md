@@ -15,6 +15,9 @@ Flow: Sources (audio and metadata) -> SYNWAVE-MEDIA (bounded buffers) -> SYNWAVE
 - A bounded sample buffer in C++ that counts what it has to drop, with tests.
 - A high-quality resampler (polyphase, Kaiser window) from the usual input rates (32, 44.1, 48, 88.2 and 96 kHz) to 192 kHz or the rate the encoder asks for, with a declared latency, settings from a configuration text and host tests on synthetic signals. See `docs/RESAMPLER.md`, which also fixes the format of the frames handed to SYNWAVE-ENCODER.
 - A service runs the input chain continuously (test tone, looped file, TCP, RTP, Icecast/HTTP or SRT) and corrects the clock drift of a live source; drift was tried on a simulated clock.
+- Network inputs: RTP linear audio (L16 or L24, unicast or multicast, with the L24 / 48 kHz packets of AES67 equipment; PTP, SAP and SDP are not implemented), Icecast and plain HTTP (no TLS) and SRT (only where the system library libsrt is present). There is also an RTP output. Compressed streams are decoded by a program the user chooses and installs; none is included.
+- A meter of the FM multiplex power after ITU-R BS.412 with a gain control, off unless enabled: a library only, the FM signal engine does not use it yet.
+- The network inputs are tried against simulated equipment on the loopback address and, in CI, against ffmpeg and an Icecast server, not against broadcast equipment.
 
 Nothing has run on SYNWAVE hardware.
 

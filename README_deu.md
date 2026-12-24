@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technik | C++20 |
 | Ziel | Linux auf dem Rechenmodul |
 | Lizenz | GPL-3.0-or-later |
-| Tests | 7 (`ctest`) |
+| Tests | 10 (`ctest`) |
 
 ## 📡 Worum es geht
 
@@ -65,7 +65,10 @@ Es speist SYNWAVE-ENCODER und folgt den Verträgen von SYNWAVE-CORE. Die Eingän
 
 - Ein begrenzter Sample-Puffer in C++, der Verworfenes zählt, mit Tests.
 - Ein hochwertiger Resampler (polyphasig, Kaiser-Fenster) von den üblichen Eingangsraten (32, 44,1, 48, 88,2 und 96 kHz) auf 192 kHz oder die vom Encoder verlangte Rate, mit angegebener Latenz, Einstellungen aus einem Konfigurationstext und Host-Tests mit synthetischen Signalen. Siehe `docs/RESAMPLER.md`; dort ist auch das Format der Frames festgelegt, die an SYNWAVE-ENCODER übergeben werden.
-- Ein Dienst betreibt die Eingangskette fortlaufend (Testton, Datei in Schleife oder TCP) und gleicht die Taktdrift einer Live-Quelle aus; die Drift wurde mit einer simulierten Uhr erprobt.
+- Ein Dienst betreibt die Eingangskette fortlaufend (Testton, Datei in Schleife, TCP, RTP, Icecast/HTTP oder SRT) und gleicht die Taktdrift einer Live-Quelle aus; die Drift wurde mit einer simulierten Uhr erprobt.
+- Netzwerkeingänge: lineares Audio über RTP (L16 oder L24, Unicast oder Multicast, mit den L24-/48-kHz-Paketen von AES67-Geräten; PTP, SAP und SDP sind nicht implementiert), Icecast und einfaches HTTP (ohne TLS) sowie SRT (nur wo die Systembibliothek libsrt vorhanden ist). Außerdem gibt es einen RTP-Ausgang. Komprimierte Ströme dekodiert ein Programm, das der Benutzer wählt und installiert; keines ist enthalten.
+- Ein Messer der FM-Multiplexleistung nach ITU-R BS.412 mit Verstärkungsregelung, aus, solange nicht eingeschaltet: nur eine Bibliothek, die FM-Signalerzeugung nutzt sie noch nicht.
+- Die Netzwerkeingänge sind gegen simulierte Geräte auf der Loopback-Adresse und in der CI gegen ffmpeg und einen Icecast-Server erprobt, nicht gegen Rundfunktechnik.
 
 Auf SYNWAVE-Hardware ist noch nichts gelaufen.
 
