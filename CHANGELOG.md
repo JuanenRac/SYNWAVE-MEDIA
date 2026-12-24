@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Project manifest: `evidence` is now `simulator`, from `tests/test_network_inputs.cpp` (simulated equipment on the loopback, `ctest`). The maturity does not change; nothing has run on hardware.
+
 ## [0.0.3] - RTP, Icecast and SRT inputs and MPX power meter
 
 - README (eight languages) and architecture page: the network inputs, the RTP output and the multiplex power meter, and the number of automated tests of the CI.
