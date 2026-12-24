@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Tecnología | C++20 |
 | Destino | Linux en el módulo de cómputo |
 | Licencia | GPL-3.0-or-later |
-| Pruebas | 7 (`ctest`) |
+| Pruebas | 10 (`ctest`) |
 
 ## 📡 Qué es
 
@@ -65,7 +65,10 @@ Alimenta a SYNWAVE-ENCODER y sigue los contratos de SYNWAVE-CORE. Las entradas d
 
 - Un búfer de muestras acotado en C++ que cuenta lo que tiene que descartar, con pruebas.
 - Un remuestreador de alta calidad (polifásico, ventana Kaiser) desde las frecuencias de entrada habituales (32, 44,1, 48, 88,2 y 96 kHz) hasta 192 kHz o la frecuencia que pida el codificador, con latencia declarada, ajustes desde un texto de configuración y pruebas en el equipo anfitrión con señales sintéticas. Véase `docs/RESAMPLER.md`, que también fija el formato de las tramas que se entregan a SYNWAVE-ENCODER.
-- Un servicio ejecuta la cadena de entrada de forma continua (tono de prueba, fichero en bucle o TCP) y corrige la deriva de reloj de una fuente en directo; la deriva se ha probado con un reloj simulado.
+- Un servicio ejecuta la cadena de entrada de forma continua (tono de prueba, fichero en bucle, TCP, RTP, Icecast/HTTP o SRT) y corrige la deriva de reloj de una fuente en directo; la deriva se ha probado con un reloj simulado.
+- Entradas de red: audio lineal por RTP (L16 o L24, unicast o multicast, con los paquetes L24 / 48 kHz de los equipos AES67; PTP, SAP y SDP no están implementados), Icecast y HTTP simple (sin TLS) y SRT (solo donde esté la biblioteca del sistema libsrt). Hay además una salida RTP. Los flujos comprimidos los decodifica un programa que el usuario elige e instala; no se incluye ninguno.
+- Un medidor de la potencia del múltiplex FM según ITU-R BS.412 con un control de ganancia, apagado mientras no se active: es solo una biblioteca, el motor de señal FM aún no lo usa.
+- Las entradas de red se prueban contra equipos simulados en la dirección de bucle local y, en la CI, contra ffmpeg y un servidor Icecast, no contra equipos de radiodifusión.
 
 Nada se ha ejecutado en hardware SYNWAVE.
 

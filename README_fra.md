@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technologies | C++20 |
 | Cible | Linux sur le module de calcul |
 | Licence | GPL-3.0-or-later |
-| Tests | 7 (`ctest`) |
+| Tests | 10 (`ctest`) |
 
 ## 📡 De quoi il s'agit
 
@@ -65,7 +65,10 @@ Il alimente SYNWAVE-ENCODER et suit les contrats de SYNWAVE-CORE. Les entrées d
 
 - Un tampon d'échantillons borné en C++ qui compte ce qu'il doit rejeter, avec des tests.
 - Un rééchantillonneur de haute qualité (polyphasé, fenêtre de Kaiser) des fréquences d'entrée usuelles (32, 44,1, 48, 88,2 et 96 kHz) vers 192 kHz ou la fréquence demandée par l'encodeur, avec une latence déclarée, des réglages lus dans un texte de configuration et des tests sur machine hôte avec des signaux synthétiques. Voir `docs/RESAMPLER.md`, qui fixe aussi le format des trames remises à SYNWAVE-ENCODER.
-- Un service fait tourner la chaîne d'entrée en continu (tonalité de test, fichier en boucle ou TCP) et corrige la dérive d'horloge d'une source en direct ; la dérive a été essayée avec une horloge simulée.
+- Un service fait tourner la chaîne d'entrée en continu (tonalité de test, fichier en boucle, TCP, RTP, Icecast/HTTP ou SRT) et corrige la dérive d'horloge d'une source en direct ; la dérive a été essayée avec une horloge simulée.
+- Entrées réseau : audio linéaire par RTP (L16 ou L24, unicast ou multicast, avec les paquets L24 / 48 kHz des équipements AES67 ; PTP, SAP et SDP ne sont pas implémentés), Icecast et HTTP simple (sans TLS) et SRT (seulement là où la bibliothèque système libsrt est présente). Il y a aussi une sortie RTP. Les flux compressés sont décodés par un programme que l'utilisateur choisit et installe ; aucun n'est fourni.
+- Un mesureur de la puissance du multiplex FM selon ITU-R BS.412 avec un réglage de gain, désactivé tant qu'on ne l'active pas : une bibliothèque seulement, le moteur de signal FM ne l'utilise pas encore.
+- Les entrées réseau sont essayées contre des équipements simulés sur l'adresse de bouclage et, en CI, contre ffmpeg et un serveur Icecast, pas contre du matériel de radiodiffusion.
 
 Rien n'a encore tourné sur du matériel SYNWAVE.
 
