@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technik | C++20 |
 | Ziel | Linux auf dem Rechenmodul |
 | Lizenz | GPL-3.0-or-later |
-| Tests | 10 (`ctest`) |
+| Tests | 14 (`ctest`) |
 
 ## 📡 Worum es geht
 
@@ -69,6 +69,7 @@ Es speist SYNWAVE-ENCODER und folgt den Verträgen von SYNWAVE-CORE. Die Eingän
 - Netzwerkeingänge: lineares Audio über RTP (L16 oder L24, Unicast oder Multicast, mit den L24-/48-kHz-Paketen von AES67-Geräten; PTP, SAP und SDP sind nicht implementiert), Icecast und einfaches HTTP (ohne TLS) sowie SRT (nur wo die Systembibliothek libsrt vorhanden ist). Außerdem gibt es einen RTP-Ausgang. Komprimierte Ströme dekodiert ein Programm, das der Benutzer wählt und installiert; keines ist enthalten.
 - Ein Messer der FM-Multiplexleistung nach ITU-R BS.412 mit Verstärkungsregelung, aus, solange nicht eingeschaltet: nur eine Bibliothek, die FM-Signalerzeugung nutzt sie noch nicht.
 - Die Netzwerkeingänge sind gegen simulierte Geräte auf der Loopback-Adresse und in der CI gegen ffmpeg und einen Icecast-Server erprobt, nicht gegen Rundfunktechnik.
+- Der Dienst kann auf einen Reserveeingang oder eine Notfalldatei umschalten (`docs/FAILOVER.md`, aus, solange nicht eingestellt), und `synwave-recordd`, ein eigener Prozess, zeichnet Audio (standardmäßig Opus, wahlweise FLAC oder WAV), ETI und EDI auf (`docs/RECORDER.md`; ohne Einstellung wird nichts aufgezeichnet). Beide lassen sich auf dem Rechner selbst abfragen (`docs/LOCAL_API.md`). Mit Dateien sowie simulierter Uhr und Festplatte erprobt.
 
 Auf SYNWAVE-Hardware ist noch nichts gelaufen.
 
