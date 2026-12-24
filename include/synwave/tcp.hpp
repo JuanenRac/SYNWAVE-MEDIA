@@ -102,16 +102,23 @@ inline bool would_block() {
 #endif
 }
 
-inline Handle listener(const Endpoint& endpoint) {
+// The socket library of Windows has to be started once; elsewhere there is nothing to do.
+inline bool startup() {
 #ifdef _WIN32
     static const bool started = [] {
         WSADATA data;
         return WSAStartup(MAKEWORD(2, 2), &data) == 0;
     }();
-    if (!started) {
+    return started;
+#else
+    return true;
+#endif
+}
+
+inline Handle listener(const Endpoint& endpoint) {
+    if (!startup()) {
         return kNone;
     }
-#endif
     sockaddr_in local{};
     if (!to_address(endpoint, local)) {
         return kNone;

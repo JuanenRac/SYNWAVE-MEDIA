@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- RTP input and output of linear audio (`include/synwave/rtp.hpp`), L16 or L24, unicast or multicast, with the L24 / 48 kHz / 1 ms packets that AES67 equipment exchanges: packets put in order, short losses concealed, longer ones silence, counters in the state. PTP, SAP and SDP are not implemented.
+- Icecast and plain HTTP input (`include/synwave/http_source.hpp`): basic authentication from a file, ICY titles in the state, reconnection. No TLS.
+- SRT input, listening or calling, with an optional passphrase (`include/synwave/srt_source.hpp`), built where the system library libsrt (MPL-2.0) is present.
+- Compressed streams are decoded by a program the user chooses and installs (`decoder` setting, `include/synwave/decoder.hpp`), for example ffmpeg; none is included. Not available on Windows.
+- Meter of the FM multiplex power after ITU-R BS.412 and a gain control for the programme audio, off unless enabled (`include/synwave/mpx_power.hpp`). A library only: the FM signal engine does not use it yet. Tried on synthetic signals.
+- Tests against simulated equipment on the loopback address and, in CI, against ffmpeg and an Icecast server (`tests/interop.py`). Nothing has been tried with broadcast equipment.
 - README (eight languages): the quick facts give the number of automated tests. The list of repositories includes SYNWAVE-IOS.
 
 ### Changed
