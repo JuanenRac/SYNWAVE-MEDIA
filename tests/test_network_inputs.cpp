@@ -88,6 +88,29 @@ int test_assembler() {
     return 0;
 }
 
+// A jump of the numbering from the network must not make much more audio than it brought.
+int test_assembler_gap_bound() {
+    rtp::Assembler::Settings settings;
+    settings.channels = 1;
+    settings.sample_bytes = 2;
+    settings.window = 0;
+    rtp::Assembler a(settings);
+    rtp::Packet header;
+    header.payload_type = 97;
+    header.ssrc = 7;
+    const rtp::Bytes audio(2036, 0);  // 1018 frames of mono L16
+    std::vector<float> out;
+    for (const std::uint16_t sequence : {std::uint16_t{0}, std::uint16_t{1000}}) {
+        header.sequence = sequence;
+        const rtp::Bytes p = rtp::build(header, audio);
+        a.push(p.data(), p.size(), out);
+    }
+    CHECK(a.counters().lost == 999);
+    CHECK(a.counters().received == 2);
+    CHECK(out.size() <= 2 * (settings.rate_hz + 2 * 1018));
+    return 0;
+}
+
 int test_rtp_round_trip(const std::filesystem::path& dir) {
     service::Config c;
     CHECK(service::parse_config("input = rtp:127.0.0.1:39481\nrtp_source = 127.0.0.1\noutput_file = a.f32\n"
@@ -271,6 +294,7 @@ int main() {
     std::filesystem::create_directories(dir);
     int result = test_settings();
     result = result != 0 ? result : test_assembler();
+    result = result != 0 ? result : test_assembler_gap_bound();
     result = result != 0 ? result : test_rtp_round_trip(dir);
     result = result != 0 ? result : test_icecast(dir, "");
 #ifndef _WIN32
