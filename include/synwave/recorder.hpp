@@ -13,20 +13,25 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <system_error>
 #include <utility>
 #include <vector>
 
+#include "synwave/audio_codec.hpp"
+
 namespace synwave::media::record {
 
 // The recorder of what goes on the air: audio, ETI and EDI in segments, one folder a day, with alarm marks, retention, a
 // quota and a free-space floor. It never fills the disk: the oldest goes first, marked segments last, and when nothing
-// can go the recording stops and says so. Time (Unix milliseconds, UTC) and free space come from the caller, so both can
+// can go the recording stops and says so. Audio is compressed (Opus by default) and falls back to WAV. Time (Unix milliseconds, UTC) and free space come from the caller, so both can
 // be simulated. See docs/RECORDER.md.
 
 enum class Kind { Audio16, AudioFloat, Eti, Edi };
+
+using codec::AudioCodec;
 
 struct Stream {
     std::string name;  // letters, digits, '-'
@@ -39,10 +44,12 @@ struct Settings {
     std::uint32_t segment_s = 60;
     std::uint32_t retention_days = 30;
     std::uint32_t marked_retention_days = 90;
-    std::uint64_t max_bytes = 1024ULL << 20;
+    std::uint64_t max_bytes = 32768ULL << 20;
     std::uint64_t min_free_bytes = 512ULL << 20;
     std::uint32_t mark_before_s = 60;  // a mark protects what was recorded this long before and after it
     std::uint32_t mark_after_s = 60;
+    AudioCodec audio_codec = AudioCodec::Opus;
+    std::uint32_t audio_bitrate_kbps = 96;  // Opus only
 };
 
 struct Segment {
@@ -62,6 +69,8 @@ struct Mark {
 };
 
 using FreeSpace = std::function<std::uint64_t(const std::string&)>;
+// Whether a codec can be used here; a test can say no.
+using CodecCheck = std::function<bool(AudioCodec)>;
 
 inline std::uint64_t real_free_space(const std::string& directory) {
     std::error_code error;
@@ -104,8 +113,22 @@ class Recorder {
 public:
     static constexpr std::size_t kMarkLimit = 5000;
 
-    explicit Recorder(const Settings& settings, FreeSpace free_space = real_free_space)
-        : settings_(settings), free_space_(std::move(free_space)) {}
+    static constexpr std::size_t kStartRoom = 256;  // the headers of a compressed file
+
+    explicit Recorder(const Settings& settings, FreeSpace free_space = real_free_space, const CodecCheck& usable = codec::available)
+        : settings_(settings), free_space_(std::move(free_space)), codec_(settings.audio_codec) {
+        if (codec_ != AudioCodec::Wav && !usable(codec_)) {
+            warning_ = std::string("cannot record as ") + codec::name(codec_) + ": install " + codec::package(codec_) +
+                       "; audio is recorded as WAV, which fills the quota many times faster";
+            codec_ = AudioCodec::Wav;
+        }
+    }
+
+    // How new audio segments are written; WAV when the codec asked for cannot be used.
+    AudioCodec codec() const { return codec_; }
+    bool fallback() const { return codec_ != settings_.audio_codec || !warning_.empty(); }
+    // Empty, or why audio is not recorded as asked.
+    const std::string& warning() const { return warning_; }
 
     // Makes the folder and reads what is in it. An empty string on success.
     std::string open(const std::vector<Stream>& streams) {
@@ -113,7 +136,7 @@ public:
             if (!safe_name(one.name)) {
                 return "bad stream name";
             }
-            open_.push_back({one, {}, {}, 0, false});
+            open_.push_back({one, {}, {}, 0, false, nullptr, 0});
         }
         std::error_code error;
         std::filesystem::create_directories(settings_.directory, error);
@@ -139,17 +162,21 @@ public:
              day_of(now_ms) != one.segment.day)) {
             finish(one);
         }
-        if (!make_room(size + 44, now_ms)) {
+        const bool compressed = one.running ? one.encoder != nullptr : is_audio(one.stream.kind) && codec_ != AudioCodec::Wav;
+        if (!make_room(!compressed ? size + 44 : one.running ? 0 : kStartRoom, now_ms)) {
             stopped_ = true;
             dropped_ += size;
             return false;
         }
-        stopped_ = false;
         if (!one.running && !start(one, now_ms)) {
             ++errors_;
             dropped_ += size;
             return false;
         }
+        if (one.encoder) {
+            return write_encoded(one, data, size, now_ms);
+        }
+        stopped_ = false;
         one.out.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(size));
         one.data_bytes += size;
         one.segment.bytes += size;
@@ -317,11 +344,44 @@ private:
         std::ofstream out;
         std::uint64_t data_bytes = 0;
         bool running = false;
+        std::unique_ptr<codec::Encoder> encoder;  // null: the bytes go to the file as they come
+        std::uint64_t unwritten = 0;             // input held by the encoder
     };
 
-    static bool is_audio(Kind kind) { return kind == Kind::Audio16 || kind == Kind::AudioFloat; }
+    // Feeds the encoder and writes what it has ready (with Opus, a page a second).
+    bool write_encoded(Open& one, const std::uint8_t* data, std::size_t size, std::int64_t now_ms) {
+        codec::Bytes ready;
+        one.encoder->encode(data, size, ready);
+        one.unwritten += size;
+        one.segment.end_ms = now_ms;
+        if (ready.empty()) {
+            return true;
+        }
+        if (!make_room(ready.size(), now_ms)) {
+            stopped_ = true;
+            dropped_ += one.unwritten;
+            one.unwritten = 0;
+            return false;
+        }
+        stopped_ = false;
+        one.unwritten = 0;
+        append(one, ready);
+        if (!one.out) {
+            ++errors_;
+            finish(one);
+            return false;
+        }
+        return true;
+    }
 
-    static const char* extension(Kind kind) { return is_audio(kind) ? ".wav" : kind == Kind::Eti ? ".eti" : ".edi"; }
+    void append(Open& one, const codec::Bytes& bytes) {
+        one.out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+        one.out.flush();
+        one.segment.bytes += bytes.size();
+        total_ += bytes.size();
+    }
+
+    static bool is_audio(Kind kind) { return kind == Kind::Audio16 || kind == Kind::AudioFloat; }
 
     std::filesystem::path root() const { return std::filesystem::path(settings_.directory); }
 
@@ -361,10 +421,22 @@ private:
         s.start_ms = s.end_ms = now_ms;
         std::error_code error;
         std::filesystem::create_directories(root() / s.day, error);
+        codec::Bytes header_bytes;
+        one.encoder.reset();
+        if (is_audio(one.stream.kind) && codec_ != AudioCodec::Wav) {
+            one.encoder = codec::make(codec_, one.stream.rate_hz, one.stream.kind == Kind::AudioFloat, settings_.audio_bitrate_kbps,
+                                      static_cast<std::uint32_t>(now_ms), header_bytes);
+            if (!one.encoder) {
+                warning_ = std::string("cannot record as ") + codec::name(codec_) + " at this sample rate; audio is recorded as WAV";
+            }
+        }
+        const char* extension = one.encoder                 ? codec::extension(codec_)
+                                : is_audio(one.stream.kind) ? ".wav"
+                                : one.stream.kind == Kind::Eti ? ".eti"
+                                                               : ".edi";
         // Never over an older file, also when the clock went back.
         for (int n = 0;; ++n) {
-            s.file = std::to_string(now_ms) + (n == 0 ? std::string() : "." + std::to_string(n)) + "_" + s.stream +
-                     extension(one.stream.kind);
+            s.file = std::to_string(now_ms) + (n == 0 ? std::string() : "." + std::to_string(n)) + "_" + s.stream + extension;
             if (!std::filesystem::exists(root() / s.day / s.file, error)) {
                 break;
             }
@@ -372,12 +444,16 @@ private:
         one.out.clear();
         one.out.open(root() / s.day / s.file, std::ios::binary | std::ios::trunc);
         if (!one.out) {
+            one.encoder.reset();
             return false;
         }
         one.segment = s;
         one.data_bytes = 0;
+        one.unwritten = 0;
         one.running = true;
-        if (is_audio(one.stream.kind)) {
+        if (one.encoder) {
+            append(one, header_bytes);
+        } else if (is_audio(one.stream.kind)) {
             header(one);
             one.segment.bytes = 44;
             total_ += 44;
@@ -389,8 +465,23 @@ private:
         if (!one.running) {
             return;
         }
+        if (one.encoder) {
+            codec::Bytes tail;
+            one.encoder->finish(tail);
+            // Room is made for the end of the file as for the rest; without it the file still plays.
+            if (one.out && make_room(tail.size(), one.segment.end_ms)) {
+                append(one, tail);
+            } else {
+                dropped_ += one.unwritten;
+            }
+            one.unwritten = 0;
+        }
         one.out.close();
         one.running = false;
+        if (one.encoder) {
+            one.encoder->seal(root() / one.segment.day / one.segment.file);
+            one.encoder.reset();
+        }
         std::ofstream index(root() / one.segment.day / "index.jsonl", std::ios::binary | std::ios::app);
         index << one.segment.file << ' ' << one.segment.end_ms << '\n';
         closed_.push_back(one.segment);
@@ -463,7 +554,8 @@ private:
         std::error_code error;
         for (std::filesystem::recursive_directory_iterator it(root(), error), end; !error && it != end; it.increment(error)) {
             const std::string extension = it->path().extension().string();
-            if (it->is_regular_file(error) && (extension == ".wav" || extension == ".eti" || extension == ".edi")) {
+            if (it->is_regular_file(error) && (extension == ".wav" || extension == ".opus" || extension == ".flac" ||
+                                               extension == ".eti" || extension == ".edi")) {
                 total_ += static_cast<std::uint64_t>(it->file_size(error));
             }
         }
@@ -527,6 +619,8 @@ private:
 
     Settings settings_;
     FreeSpace free_space_;
+    AudioCodec codec_;
+    std::string warning_;
     std::vector<Open> open_;
     std::vector<Segment> closed_;
     std::vector<Mark> marks_;
