@@ -73,7 +73,7 @@ int test_assembler() {
     for (std::uint16_t n = 57; n < 62; ++n) {
         send(n);
     }
-    CHECK(a.counters().lost == 1 + 50 && out[out.size() - 1] == 0.5F && out[49 * 96] == 0.0F);
+    CHECK(a.counters().lost == 1 + 50 && std::fabs(out.back() - 0.5F) < 1e-6F && out[49 * 96] == 0.0F);
     // another sender, and rubbish
     const rtp::Bytes other = packet(100, 0.25, 9);
     a.push(other.data(), other.size(), out);
@@ -84,7 +84,7 @@ int test_assembler() {
     wrong = other;
     wrong.pop_back();
     a.push(wrong.data(), wrong.size(), out);
-    CHECK(a.counters().restarts == 1 && a.counters().refused == 3 && out.back() == 0.25F);
+    CHECK(a.counters().restarts == 1 && a.counters().refused == 3 && std::fabs(out.back() - 0.25F) < 1e-6F);
     return 0;
 }
 

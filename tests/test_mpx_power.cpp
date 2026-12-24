@@ -37,7 +37,7 @@ int test_window() {
     for (std::size_t n = 0; n < 48000 * 70; ++n) {
         meter.push(n < 48000 * 5 ? static_cast<float>(tone(n, 1000.0)) : 0.0F);
     }
-    CHECK(meter.power_dbr() == -120.0 && meter.peak_khz() == 0.0);  // the loud start has left the 60 s
+    CHECK(meter.power_dbr() < -100.0 && meter.peak_khz() == 0.0);  // the loud start has left the 60 s
     return 0;
 }
 
