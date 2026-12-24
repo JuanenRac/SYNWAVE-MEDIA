@@ -18,8 +18,7 @@ Flow: Sources (audio and metadata) -> SYNWAVE-MEDIA (bounded buffers) -> SYNWAVE
 - Network inputs: RTP linear audio (L16 or L24, unicast or multicast, with the L24 / 48 kHz packets of AES67 equipment; PTP, SAP and SDP are not implemented), Icecast and plain HTTP (no TLS) and SRT (only where the system library libsrt is present). There is also an RTP output. Compressed streams are decoded by a program the user chooses and installs; none is included.
 - A meter of the FM multiplex power after ITU-R BS.412 with a gain control, off unless enabled: a library only, the FM signal engine does not use it yet.
 - The network inputs are tried against simulated equipment on the loopback address and, in CI, against ffmpeg and an Icecast server, not against broadcast equipment.
-
-The service can change to a reserve input or an emergency file (`docs/FAILOVER.md`, off unless set), and `synwave-recordd`, a process of its own, records audio, ETI and EDI (`docs/RECORDER.md`). Both can be asked on the computer itself (`docs/LOCAL_API.md`).
+- The service can change to a reserve input or an emergency file (`docs/FAILOVER.md`, off unless set), and `synwave-recordd`, a process of its own, records audio (Opus by default, FLAC or WAV by choice), ETI and EDI (`docs/RECORDER.md`; nothing is recorded unless set). Both can be asked on the computer itself (`docs/LOCAL_API.md`). Tried with files and a simulated clock and disk.
 
 Nothing has run on SYNWAVE hardware.
 

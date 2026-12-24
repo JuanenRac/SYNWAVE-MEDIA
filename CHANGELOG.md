@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- README (eight languages) and architecture page: what the repository does today and the current number of automated tests.
+- CI: a push starts the workflow only on `main`, so a pull request is checked once.
+
 ### Changed
 
 - The recorder stores audio compressed: Opus in Ogg at 96 kbit/s by default, FLAC or WAV by choice (`audio_codec`, `audio_bitrate_kbps`). One GB holds about a day of Opus audio in place of under two hours of WAV. A segment cut by a power loss still plays. The default quota `max_mb` is now 32768. ETI and EDI are stored as before.

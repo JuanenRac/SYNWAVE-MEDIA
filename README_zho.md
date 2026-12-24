@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技术栈 | C++20 |
 | 目标环境 | 计算模块上的 Linux |
 | 许可证 | GPL-3.0-or-later |
-| 测试 | 10 (`ctest`) |
+| 测试 | 14 (`ctest`) |
 
 ## 📡 项目简介
 
@@ -69,6 +69,7 @@ SYNWAVE 是一个数字 FM（87-108 MHz）与 DAB（174-230 MHz）发射机/激�
 - 网络输入：RTP 线性音频（L16 或 L24，单播或组播，支持 AES67 设备的 L24 / 48 kHz 数据包；未实现 PTP、SAP 和 SDP）、Icecast 和普通 HTTP（无 TLS）以及 SRT（仅在系统库 libsrt 存在时）。另有一个 RTP 输出。压缩流由用户自行选择并安装的程序解码，本项目不附带任何解码器。
 - 按 ITU-R BS.412 计量 FM 复合信号功率并控制增益，未启用时处于关闭状态：目前只是一个库，FM 信号引擎尚未使用它。
 - 网络输入仅在回环地址上的模拟设备以及 CI 中的 ffmpeg 和 Icecast 服务器上试过，未在广播设备上试过。
+- 服务可以切换到备用输入或应急文件（`docs/FAILOVER.md`，未设置时关闭）；独立进程 `synwave-recordd` 录制音频（默认 Opus，可选 FLAC 或 WAV）、ETI 和 EDI（`docs/RECORDER.md`；未设置时不录任何内容）。两者都可在本机上查询（`docs/LOCAL_API.md`）。用文件以及仿真的时钟和磁盘试验过。
 
 尚未在 SYNWAVE 硬件上运行过任何内容。
 

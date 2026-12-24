@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technologies | C++20 |
 | Cible | Linux sur le module de calcul |
 | Licence | GPL-3.0-or-later |
-| Tests | 10 (`ctest`) |
+| Tests | 14 (`ctest`) |
 
 ## 📡 De quoi il s'agit
 
@@ -69,6 +69,7 @@ Il alimente SYNWAVE-ENCODER et suit les contrats de SYNWAVE-CORE. Les entrées d
 - Entrées réseau : audio linéaire par RTP (L16 ou L24, unicast ou multicast, avec les paquets L24 / 48 kHz des équipements AES67 ; PTP, SAP et SDP ne sont pas implémentés), Icecast et HTTP simple (sans TLS) et SRT (seulement là où la bibliothèque système libsrt est présente). Il y a aussi une sortie RTP. Les flux compressés sont décodés par un programme que l'utilisateur choisit et installe ; aucun n'est fourni.
 - Un mesureur de la puissance du multiplex FM selon ITU-R BS.412 avec un réglage de gain, désactivé tant qu'on ne l'active pas : une bibliothèque seulement, le moteur de signal FM ne l'utilise pas encore.
 - Les entrées réseau sont essayées contre des équipements simulés sur l'adresse de bouclage et, en CI, contre ffmpeg et un serveur Icecast, pas contre du matériel de radiodiffusion.
+- Le service peut basculer sur une entrée de réserve ou un fichier de secours (`docs/FAILOVER.md`, désactivé sauf réglage), et `synwave-recordd`, un processus à part, enregistre l'audio (Opus par défaut, FLAC ou WAV au choix), l'ETI et l'EDI (`docs/RECORDER.md` ; rien n'est enregistré sans réglage). Les deux s'interrogent sur l'ordinateur lui-même (`docs/LOCAL_API.md`). Essayé avec des fichiers, une horloge et un disque simulés.
 
 Rien n'a encore tourné sur du matériel SYNWAVE.
 
