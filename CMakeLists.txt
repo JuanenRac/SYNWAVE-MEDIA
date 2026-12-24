@@ -27,6 +27,8 @@ synwave_test(test_resampler)
 synwave_test(test_resampler_config)
 synwave_test(test_media_limits)
 synwave_test(test_media_faults)
+synwave_test(test_network_inputs)
+synwave_test(test_mpx_power)
 target_compile_definitions(test_resampler_config PRIVATE SYNWAVE_MEDIA_EXAMPLE_CONF="${CMAKE_CURRENT_SOURCE_DIR}/docs/examples/resampler.conf")
 
 # The service (tools/synwave_mediad.cpp) and its tests; both process a good deal of audio, so they are optimised.
@@ -35,11 +37,35 @@ target_include_directories(synwave-mediad PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/i
 synwave_test(test_service)
 add_test(NAME mediad_example
          COMMAND synwave-mediad --config "${CMAKE_CURRENT_SOURCE_DIR}/docs/examples/mediad.conf" --check)
+# SRT input where the system has libsrt (MPL-2.0); without it the service says it has no SRT support.
+find_package(PkgConfig QUIET)
+if(PkgConfig_FOUND)
+  pkg_check_modules(SRT IMPORTED_TARGET srt)
+endif()
+if(SRT_FOUND)
+  foreach(target synwave-mediad test_service test_network_inputs)
+    target_compile_definitions(${target} PRIVATE SYNWAVE_WITH_SRT)
+    target_link_libraries(${target} PRIVATE PkgConfig::SRT)
+  endforeach()
+endif()
+
+# The service against real programs of others (ffmpeg, icecast2) over the loopback address. Where they are missing the
+# parts that need them are skipped, unless SYNWAVE_INTEROP_REQUIRED is set.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_FOUND AND NOT WIN32)
+  add_test(NAME interop
+           COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/interop.py" $<TARGET_FILE:synwave-mediad>)
+  set_tests_properties(interop PROPERTIES TIMEOUT 240)
+endif()
+
 if(NOT MSVC)
+  target_compile_options(test_network_inputs PRIVATE -O2)
+  target_compile_options(test_mpx_power PRIVATE -O2)
   target_compile_options(synwave-mediad PRIVATE -O2)
   target_compile_options(test_service PRIVATE -O2)
 endif()
 if(WIN32)
   target_link_libraries(synwave-mediad PRIVATE ws2_32)
   target_link_libraries(test_service PRIVATE ws2_32)
+  target_link_libraries(test_network_inputs PRIVATE ws2_32)
 endif()

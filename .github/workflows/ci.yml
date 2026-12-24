@@ -46,6 +46,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install libsrt, ffmpeg and Icecast
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install --yes libsrt-openssl-dev ffmpeg icecast2
+
       - name: Build
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
@@ -54,3 +59,5 @@ jobs:
       - name: Test
         run: |
           ctest --test-dir build -C Debug --output-on-failure
+        env:
+          SYNWAVE_INTEROP_REQUIRED: "1"
