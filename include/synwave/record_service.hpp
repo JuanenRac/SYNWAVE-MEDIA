@@ -101,6 +101,11 @@ inline std::string parse_config(std::string_view source, Config& config) {
             c.audio_float = value == "f32";
         } else if (key == "audio_rate_hz") {
             range(c.audio_rate_hz, 8000, 192000);
+        } else if (key == "audio_codec") {
+            ok = value == "opus" || value == "flac" || value == "wav";
+            c.record.audio_codec = value == "flac" ? AudioCodec::Flac : value == "wav" ? AudioCodec::Wav : AudioCodec::Opus;
+        } else if (key == "audio_bitrate_kbps") {
+            range(c.record.audio_bitrate_kbps, 16, 510);
         } else if (key == "eti") {
             address(c.eti, "tcp:");
         } else if (key == "edi") {
@@ -206,7 +211,11 @@ private:
 
 class Service {
 public:
-    explicit Service(FreeSpace free_space = real_free_space) : free_space_(std::move(free_space)) {}
+    explicit Service(FreeSpace free_space = real_free_space, CodecCheck usable = codec::available)
+        : free_space_(std::move(free_space)), usable_(std::move(usable)) {}
+
+    // Empty, or why audio is not recorded as asked.
+    std::string warning() const { return recorder_ && config_.audio ? recorder_->warning() : std::string(); }
 
     // `base` is where relative paths start. An empty string on success.
     std::string open(const Config& config, const std::string& base) {
@@ -230,7 +239,7 @@ public:
         for (const Stream& one : streams) {
             names_.push_back(one.name);
         }
-        recorder_ = std::make_unique<Recorder>(config_.record, free_space_);
+        recorder_ = std::make_unique<Recorder>(config_.record, free_space_, usable_);
         const std::string problem = recorder_->open(streams);
         if (!problem.empty()) {
             return problem;
@@ -316,7 +325,8 @@ public:
         return "{\"service\":\"synwave-recordd\",\"bytes\":" + std::to_string(recorder_->total_bytes()) +
                ",\"dropped_bytes\":" + std::to_string(recorder_->dropped_bytes()) +
                ",\"errors\":" + std::to_string(recorder_->errors()) + ",\"stopped_no_space\":" +
-               (recorder_->stopped() ? "true" : "false") + ",\"marks\":" + marks + "}\n";
+               (recorder_->stopped() ? "true" : "false") + ",\"marks\":" + marks + ",\"audio_codec\":\"" +
+               codec::name(recorder_->codec()) + "\",\"audio_fallback\":" + (recorder_->fallback() ? "true" : "false") + "}\n";
     }
 
     std::string handle(const std::map<std::string, std::string>& request) {
@@ -411,6 +421,7 @@ private:
     }
 
     FreeSpace free_space_;
+    CodecCheck usable_;
     Config config_;
     std::string base_;
     std::vector<Input> inputs_;

@@ -40,6 +40,9 @@ synwave_test(test_failover)
 add_executable(synwave-recordd tools/synwave_recordd.cpp)
 target_include_directories(synwave-recordd PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 synwave_test(test_recorder)
+# libopus and libFLAC are loaded when the recorder runs (include/synwave/audio_codec.hpp): none is needed to build.
+target_link_libraries(synwave-recordd PRIVATE ${CMAKE_DL_LIBS})
+target_link_libraries(test_recorder PRIVATE ${CMAKE_DL_LIBS})
 add_test(NAME recordd_example
          COMMAND synwave-recordd --config "${CMAKE_CURRENT_SOURCE_DIR}/docs/examples/recordd.conf" --check)
 add_test(NAME mediad_example
@@ -63,6 +66,10 @@ if(Python3_FOUND AND NOT WIN32)
   add_test(NAME interop
            COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/interop.py" $<TARGET_FILE:synwave-mediad>)
   set_tests_properties(interop PROPERTIES TIMEOUT 240)
+  # The recorder as it runs, its files read back by ffmpeg, also after it is killed.
+  add_test(NAME recorder_interop
+           COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/recorder_interop.py" $<TARGET_FILE:synwave-recordd>)
+  set_tests_properties(recorder_interop PROPERTIES TIMEOUT 180)
 endif()
 
 if(NOT MSVC)
@@ -71,6 +78,8 @@ if(NOT MSVC)
   target_compile_options(synwave-mediad PRIVATE -O2)
   target_compile_options(test_service PRIVATE -O2)
   target_compile_options(test_failover PRIVATE -O2)
+  target_compile_options(synwave-recordd PRIVATE -O2)
+  target_compile_options(test_recorder PRIVATE -O2)
 endif()
 if(WIN32)
   target_link_libraries(synwave-mediad PRIVATE ws2_32)

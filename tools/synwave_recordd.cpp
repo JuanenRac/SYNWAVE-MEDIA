@@ -56,6 +56,10 @@ int main(int argc, char** argv) {
     record::Service service;
     if (problem.empty()) {
         if (check_only) {
+            if (config.audio && !codec::available(config.record.audio_codec)) {
+                std::fprintf(stderr, "synwave-recordd: warning: cannot record as %s: install %s; audio would be recorded as WAV\n",
+                             codec::name(config.record.audio_codec), codec::package(config.record.audio_codec));
+            }
             std::printf("configuration ok\n");
             return 0;
         }
@@ -66,9 +70,14 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "synwave-recordd: %s\n", problem.c_str());
         return 1;
     }
+    std::string warned;
     std::signal(SIGINT, request_stop);
     std::signal(SIGTERM, request_stop);
     while (stop_requested == 0) {
+        if (service.warning() != warned) {
+            warned = service.warning();
+            std::fprintf(stderr, "synwave-recordd: warning: %s\n", warned.c_str());
+        }
         service.tick(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch())
                          .count());
         std::this_thread::sleep_for(std::chrono::milliseconds(10));

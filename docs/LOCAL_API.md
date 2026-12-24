@@ -18,7 +18,7 @@ Times are Unix milliseconds; `from_ms` defaults to 0 and `to_ms` to now.
 
 | Request | Answer |
 |---|---|
-| `{"v":1,"type":"status.get"}` | `bytes`, `dropped_bytes`, `errors`, `stopped_no_space`, `marks`. |
+| `{"v":1,"type":"status.get"}` | `bytes`, `dropped_bytes`, `errors`, `stopped_no_space`, `marks`, `audio_codec` (`opus`, `flac` or `wav`, the one in use), `audio_fallback`. |
 | `{"v":1,"type":"list.get","from_ms":N,"to_ms":N,"stream":"eti"}` | `items`: `file` (inside the directory), `stream`, `start_ms`, `end_ms`, `bytes`, `complete`, `marked`. At most 200; `next_from_ms` is where the next page starts, or null. |
 | `{"v":1,"type":"marks.get","from_ms":N,"to_ms":N}` | `items`: `t_ms`, `source`, `text`; paged the same way. |
 | `{"v":1,"action":"mark","t_ms":N,"text":"..."}` | Adds an alarm mark (`t_ms` defaults to now). |

@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The recorder stores audio compressed: Opus in Ogg at 96 kbit/s by default, FLAC or WAV by choice (`audio_codec`, `audio_bitrate_kbps`). One GB holds about a day of Opus audio in place of under two hours of WAV. A segment cut by a power loss still plays. The default quota `max_mb` is now 32768. ETI and EDI are stored as before.
+- The recorder loads `libopus0` or `libflac` when it runs (both optional); without the library it warns, says so in the state and records WAV.
+
 ### Added
 
 - `synwave-mediad`: a reserve input and an emergency file when the primary goes silent, a choice by hand, and an event log (`docs/FAILOVER.md`). Off unless `failover = on`. Tried with files and a simulated clock.
