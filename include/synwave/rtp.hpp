@@ -94,7 +94,8 @@ struct Counters {
 
 // Puts the packets of one stream in order and turns them into stereo floats. A missing packet is waited for until
 // `window` later ones are held; then it is filled by repeating the last one, quieter each time, up to 20 ms, and with
-// silence after that.
+// silence after that. One gap is filled with one second of audio at most: the numbering comes from the network, and a
+// larger jump is only counted.
 class Assembler {
 public:
     struct Settings {
@@ -204,6 +205,11 @@ private:
         while (next_ < until) {
             const std::size_t frames = last_.size() / 2;
             concealed_ += frames;
+            if (concealed_ > settings_.rate_hz) {
+                counters_.lost += static_cast<std::uint64_t>(until - next_);
+                next_ = until;
+                return;
+            }
             float gain = 0.0F;
             if (frames != 0 && concealed_ <= limit) {
                 gain = 1.0F - static_cast<float>(concealed_) / static_cast<float>(limit + frames);
@@ -284,9 +290,10 @@ public:
         return true;
     }
 
-    void poll(Assembler& assembler, std::vector<float>& out) {
+    // Stops once `out` holds `limit` values; what is still waiting is taken at the next call.
+    void poll(Assembler& assembler, std::vector<float>& out, std::size_t limit = 1U << 18) {
         char buffer[2048];
-        for (int n = 0; n < 1024 && socket_ != tcp::kNone; ++n) {
+        for (int n = 0; n < 1024 && socket_ != tcp::kNone && out.size() < limit; ++n) {
             sockaddr_in from{};
             socklen_t length = sizeof(from);
             const auto got = recvfrom(socket_, buffer, static_cast<int>(sizeof(buffer)), 0, reinterpret_cast<sockaddr*>(&from), &length);

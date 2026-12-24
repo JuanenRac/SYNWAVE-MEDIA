@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- RTP input: a jump in the numbering of the received packets is filled with one second of audio at most (the rest is only counted as lost), and one poll takes a bounded amount of audio; before, a few crafted datagrams could make the service use hundreds of megabytes.
 - RTP input and output of linear audio (`include/synwave/rtp.hpp`), L16 or L24, unicast or multicast, with the L24 / 48 kHz / 1 ms packets that AES67 equipment exchanges: packets put in order, short losses concealed, longer ones silence, counters in the state. PTP, SAP and SDP are not implemented.
 - Icecast and plain HTTP input (`include/synwave/http_source.hpp`): basic authentication from a file, ICY titles in the state, reconnection. No TLS.
 - SRT input, listening or calling, with an optional passphrase (`include/synwave/srt_source.hpp`), built where the system library libsrt (MPL-2.0) is present.
