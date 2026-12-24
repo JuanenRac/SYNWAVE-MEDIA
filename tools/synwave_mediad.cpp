@@ -88,6 +88,7 @@ int main(int argc, char** argv) {
             }
         }
         media.tick();
+        media.serve();
         if (steady_ms() >= next_report) {
             next_report = steady_ms() + config.status_interval_ms;
             if (!media.write_status()) {

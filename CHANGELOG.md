@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- `synwave-mediad`: a reserve input and an emergency file when the primary goes silent, a choice by hand, and an event log (`docs/FAILOVER.md`). Off unless `failover = on`. Tried with files and a simulated clock.
+- Recorder `synwave-recordd`: audio, ETI and EDI in segments by day, with alarm marks, retention, a quota, a free-space floor and export; it never fills the disk (`docs/RECORDER.md`). Nothing is recorded unless set. Tried on a simulated clock and disk.
+- Local interface on the loopback address for both services, off unless set (`docs/LOCAL_API.md`).
+
 ### Changed
 
 - Project manifest: `evidence` is now `simulator`, from `tests/test_network_inputs.cpp` (simulated equipment on the loopback, `ctest`). The maturity does not change; nothing has run on hardware.
