@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "ecosystem": "SYNWAVE",
   "name": "SYNWAVE-MEDIA",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "role": "Source ingest, buffers, resampling and metadata",
   "stack": "C++20",
   "technologies": [
@@ -16,7 +16,7 @@
   "hardware_bound": false,
   "family": "Signal chain",
   "parent": "SYNWAVE-CORE",
-  "native_version": "0.0.3",
+  "native_version": "0.0.4",
   "build": "cmake -S . -B build && cmake --build build && ctest --test-dir build",
   "notes": "Bounded sample buffer, high quality resampler and an input chain service with clock drift correction, tried with host tests on synthetic signals. Nothing has run on SYNWAVE hardware."
 }
