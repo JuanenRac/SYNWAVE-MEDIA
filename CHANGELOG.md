@@ -5,6 +5,9 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - CI: the CodeQL actions are updated to their current revision.
+### Added
+
+- The multicast RTP output can be announced with SAP and its SDP (`output_sap`, `output_sap_name`), off unless switched on.
 
 ## [0.0.4] - Compressed recording, reserve input and recorder service
 
