@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- The SAP announcement of the multicast output is switched on and off through the local interface while the service runs (`{"v":1,"action":"sap","value":"on"}`); the status line reports it, and `sap_file` keeps the choice across restarts.
+
 ## [0.0.5] - SAP announcement of the multicast output
 
 - CI: the CodeQL actions are updated to their current revision.

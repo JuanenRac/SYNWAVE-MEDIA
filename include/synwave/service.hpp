@@ -67,6 +67,7 @@ struct Config {
     std::uint32_t output_rtp_payload_type = 97;
     bool output_sap = false;  // announce the multicast output with SAP
     std::string output_sap_name = "SYNWAVE";
+    std::string sap_file;  // keeps the announcement switched by the local interface across restarts
     double tone_hz = 0.0;
     Format input_format = Format::S16;
     unsigned channels = 2;
@@ -223,6 +224,8 @@ inline std::string parse_config(std::string_view source, Config& config) {
         } else if (key == "output_sap") {
             ok = value == "on" || value == "off";
             c.output_sap = value == "on";
+        } else if (key == "sap_file") {
+            c.sap_file = value;
         } else if (key == "output_sap_name") {
             ok = !value.empty() && value.size() <= 64;
             c.output_sap_name = value;
@@ -578,13 +581,16 @@ public:
                 return "cannot send the rtp output";
             }
         }
-        if (config.output_sap) {
-            announcer_ = std::make_unique<sap::Announcer>();
-            if (!announcer_->open(*config.output_rtp, config.output_sap_name,
-                                  static_cast<std::uint8_t>(config.output_rtp_payload_type), config.resampler.output_rate_hz,
-                                  config.rtp_interface)) {
-                return "cannot announce the rtp output";
+        bool announce = config.output_sap;
+        if (!config.sap_file.empty() && multicast_output()) {
+            std::ifstream in(path(config.sap_file));
+            std::string kept;
+            if (in >> kept && (kept == "on" || kept == "off")) {
+                announce = kept == "on";
             }
+        }
+        if (announce && !start_announcer()) {
+            return "cannot announce the rtp output";
         }
         if (!config.output_file.empty() &&
             !file_out_.open(path(config.output_file), static_cast<std::uint64_t>(config.file_max_mb) << 20)) {
@@ -674,6 +680,25 @@ public:
         return false;
     }
 
+    // Switches the SAP announcement of the output; off takes it back. Kept across restarts where `sap_file` is set.
+    bool announce(const std::string& value) {
+        if ((value != "on" && value != "off") || !multicast_output()) {
+            return false;
+        }
+        if (value == "off") {
+            announcer_.reset();
+        } else if (!announcer_) {
+            if (!start_announcer()) {
+                return false;
+            }
+            announcer_->announce();
+        }
+        if (!config_.sap_file.empty()) {
+            std::ofstream(path(config_.sap_file), std::ios::trunc) << value << "\n";
+        }
+        return true;
+    }
+
     // One pass of the local interface.
     void serve() {
         if (api_) {
@@ -696,6 +721,10 @@ public:
             return select(value("source")) ? api::answer("completed", "selected")
                                            : api::answer("rejected", "no such source, or failover is off");
         }
+        if (value("action") == "sap") {
+            return announce(value("value")) ? api::answer("completed", "announcement switched")
+                                            : api::answer("rejected", "value is on or off, and output_rtp must be multicast");
+        }
         return api::answer("rejected", "unknown request");
     }
 
@@ -712,6 +741,9 @@ public:
         if (config_.failover) {
             out << ",\"source\":\"" << feed_name(failover_.feed()) << "\",\"selection\":\"" << selection_name(failover_.selection())
                 << "\",\"switches\":" << switches_ << ",\"event_errors\":" << event_errors_;
+        }
+        if (multicast_output()) {
+            out << ",\"sap\":" << (announcer_ ? "true" : "false");
         }
         if (primary_.assembler()) {
             const rtp::Counters& n = primary_.assembler()->counters();
@@ -749,6 +781,23 @@ public:
 private:
     std::string path(const std::string& name) const {
         return (std::filesystem::path(directory_) / std::filesystem::path(name)).string();
+    }
+
+    bool multicast_output() const {
+        sockaddr_in target{};
+        return config_.output_rtp && tcp::detail::startup() && tcp::to_address(*config_.output_rtp, target) &&
+               rtp::is_multicast(target);
+    }
+
+    bool start_announcer() {
+        auto announcer = std::make_unique<sap::Announcer>();
+        if (!announcer->open(*config_.output_rtp, config_.output_sap_name,
+                             static_cast<std::uint8_t>(config_.output_rtp_payload_type), config_.resampler.output_rate_hz,
+                             config_.rtp_interface)) {
+            return false;
+        }
+        announcer_ = std::move(announcer);
+        return true;
     }
 
     std::string open_reserve() {

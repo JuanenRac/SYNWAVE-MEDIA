@@ -22,7 +22,7 @@ Addresses are numbers. No input is open unless the settings name it, and `output
 | `input = srt:ADDRESS:PORT` / `srt-caller:ADDRESS:PORT` | SRT, waiting for a caller or calling. `srt_passphrase_file` (10 to 79 characters), `srt_latency_ms` (120). Needs a build with libsrt. |
 | `decoder = COMMAND` | For compressed Icecast or SRT streams: the command reads the stream on standard input and writes PCM in `input_format`, `channels` and `input_sample_rate_hz` on standard output. No shell is used. |
 | `output_rtp = ADDRESS:PORT` | L24 in 1 ms packets, DSCP AF41. `output_rtp_payload_type` (97). At 48 kHz this is the stream AES67 equipment exchanges. |
-| `output_sap = on` | Announces a multicast `output_rtp` every 5 s with SAP (224.2.127.254:9875) and its SDP, and takes the announcement back at the stop. `output_sap_name` (`SYNWAVE`, up to 64 characters). |
+| `output_sap = on` | Announces a multicast `output_rtp` every 5 s with SAP (224.2.127.254:9875) and its SDP, and takes the announcement back at the stop. `output_sap_name` (`SYNWAVE`, up to 64 characters). The local interface switches it while running (`docs/LOCAL_API.md`); `sap_file` keeps that choice across restarts. |
 
 For example, an MP3 stream decoded by ffmpeg (installed by you, with its own licences):
 

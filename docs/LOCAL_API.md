@@ -11,6 +11,7 @@ A request is one flat object with `"v":1`; no nesting and no escapes. A refusal 
 | `{"v":1,"type":"status.get"}` | The status line (`docs/RUNNING.md`, `docs/FAILOVER.md`). |
 | `{"v":1,"type":"events.get"}` | `events`: the last 32 events of this run, newest last. |
 | `{"v":1,"action":"select","source":"auto"}` | `auto`, `primary` or `backup`; `completed` or `rejected`. |
+| `{"v":1,"action":"sap","value":"on"}` | Switches the SAP announcement of a multicast `output_rtp` `on` or `off` while running; `off` takes it back. `rejected` without a multicast output. The status line reports it as `sap`. With `sap_file` the choice is kept across restarts and wins over `output_sap`. |
 
 ## synwave-recordd
 
