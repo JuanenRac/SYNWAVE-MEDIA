@@ -96,7 +96,7 @@ private:
     // The address this computer would send from: only the route is asked, no packet leaves.
     in_addr route() const {
         in_addr found{};
-        const tcp::Handle probe = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+        tcp::Handle probe = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
         if (probe != tcp::kNone) {
             sockaddr_in local{};
             socklen_t length = sizeof(local);

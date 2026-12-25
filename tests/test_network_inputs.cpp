@@ -59,14 +59,14 @@ int test_sap() {
     CHECK(said[0] == 0x20 && gone[0] == 0x24 && said[2] == gone[2] && said[3] == gone[3]);
     CHECK(said.size() == 8 + 16 + sdp.size());
 
-    Config c;
+    service::Config c;
     const std::string base = "input = tone:1000\nchannels = 2\ninput_sample_rate_hz = 48000\noutput_sample_rate_hz = 48000\n";
-    CHECK(parse_config(base + "output_rtp = 239.69.0.1:5004\n", c).empty());
+    CHECK(service::parse_config(base + "output_rtp = 239.69.0.1:5004\n", c).empty());
     CHECK(!c.output_sap);  // off unless asked for
-    CHECK(parse_config(base + "output_rtp = 239.69.0.1:5004\noutput_sap = on\n", c).empty());
+    CHECK(service::parse_config(base + "output_rtp = 239.69.0.1:5004\noutput_sap = on\n", c).empty());
     CHECK(c.output_sap);
-    CHECK(!parse_config(base + "output_sap = on\n", c).empty());
-    CHECK(!parse_config(base + "output_rtp = 127.0.0.1:5004\noutput_sap = on\n", c).empty());
+    CHECK(!service::parse_config(base + "output_sap = on\n", c).empty());
+    CHECK(!service::parse_config(base + "output_rtp = 127.0.0.1:5004\noutput_sap = on\n", c).empty());
     return 0;
 }
 
