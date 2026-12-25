@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- The multicast RTP output can be announced with SAP and its SDP (`output_sap`, `output_sap_name`), off unless switched on.
+
 ## [0.0.4] - Compressed recording, reserve input and recorder service
 
 - README (eight languages) and architecture page: what the repository does today and the current number of automated tests.

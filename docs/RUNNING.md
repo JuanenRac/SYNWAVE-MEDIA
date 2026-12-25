@@ -13,7 +13,7 @@ The settings are explained in `docs/examples/mediad.conf`; the resampler keys ar
 
 ## Network inputs and outputs
 
-Addresses are numbers. No input is open unless the settings name it, and `output_rtp` is off unless set.
+Addresses are numbers. No input is open unless the settings name it, and `output_rtp` and `output_sap` are off unless set.
 
 | Setting | What it does |
 |---|---|
@@ -22,6 +22,7 @@ Addresses are numbers. No input is open unless the settings name it, and `output
 | `input = srt:ADDRESS:PORT` / `srt-caller:ADDRESS:PORT` | SRT, waiting for a caller or calling. `srt_passphrase_file` (10 to 79 characters), `srt_latency_ms` (120). Needs a build with libsrt. |
 | `decoder = COMMAND` | For compressed Icecast or SRT streams: the command reads the stream on standard input and writes PCM in `input_format`, `channels` and `input_sample_rate_hz` on standard output. No shell is used. |
 | `output_rtp = ADDRESS:PORT` | L24 in 1 ms packets, DSCP AF41. `output_rtp_payload_type` (97). At 48 kHz this is the stream AES67 equipment exchanges. |
+| `output_sap = on` | Announces a multicast `output_rtp` every 5 s with SAP (224.2.127.254:9875) and its SDP, and takes the announcement back at the stop. `output_sap_name` (`SYNWAVE`, up to 64 characters). |
 
 For example, an MP3 stream decoded by ffmpeg (installed by you, with its own licences):
 
@@ -30,7 +31,7 @@ input = icecast:http://192.0.2.10:8000/programme
 decoder = ffmpeg -loglevel error -f mp3 -i pipe:0 -f s16le -ar 48000 -ac 2 pipe:1
 ```
 
-Not implemented: PTP, SAP, SDP and two-path RTP. The clock of the sender is followed by the drift control below. The inputs were tried against simulated equipment, ffmpeg and an Icecast server on one computer, not against broadcast equipment.
+Not implemented: PTP, reading of SAP or SDP, and two-path RTP. The clock of the sender is followed by the drift control below. The inputs were tried against simulated equipment, ffmpeg and an Icecast server on one computer, not against broadcast equipment.
 
 ## Drift of the source
 
