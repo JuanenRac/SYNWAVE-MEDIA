@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- CI: the CodeQL actions are updated to their current revision.
+
 ## [0.0.4] - Compressed recording, reserve input and recorder service
 
 - README (eight languages) and architecture page: what the repository does today and the current number of automated tests.
