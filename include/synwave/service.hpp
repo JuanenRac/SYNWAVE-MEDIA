@@ -29,6 +29,7 @@
 #include "synwave/resampler.hpp"
 #include "synwave/resampler_config.hpp"
 #include "synwave/rtp.hpp"
+#include "synwave/sap.hpp"
 #include "synwave/srt_source.hpp"
 #include "synwave/tcp.hpp"
 
@@ -64,6 +65,8 @@ struct Config {
     std::string decoder;
     std::optional<tcp::Endpoint> output_rtp;
     std::uint32_t output_rtp_payload_type = 97;
+    bool output_sap = false;  // announce the multicast output with SAP
+    std::string output_sap_name = "SYNWAVE";
     double tone_hz = 0.0;
     Format input_format = Format::S16;
     unsigned channels = 2;
@@ -217,6 +220,12 @@ inline std::string parse_config(std::string_view source, Config& config) {
             c.output_rtp = endpoint;
         } else if (key == "output_rtp_payload_type") {
             range(c.output_rtp_payload_type, 0, 127);
+        } else if (key == "output_sap") {
+            ok = value == "on" || value == "off";
+            c.output_sap = value == "on";
+        } else if (key == "output_sap_name") {
+            ok = !value.empty() && value.size() <= 64;
+            c.output_sap_name = value;
         } else if (key == "channels") {
             std::uint32_t n = 0;
             range(n, 1, 2);
@@ -284,6 +293,12 @@ inline std::string parse_config(std::string_view source, Config& config) {
     }
     if (c.output_rtp && c.resampler.output_rate_hz % 1000 != 0) {
         return "output_rtp needs an output_sample_rate_hz that is a multiple of 1000";
+    }
+    if (c.output_sap) {
+        sockaddr_in target{};
+        if (!c.output_rtp || !tcp::detail::startup() || !tcp::to_address(*c.output_rtp, target) || !rtp::is_multicast(target)) {
+            return "output_sap needs an output_rtp with a multicast address";
+        }
     }
     if (c.failover && c.backup_input.rfind("rtp:", 0) == 0 && c.input_format == Format::F32) {
         return "an rtp backup_input needs input_format s16 or s24";
@@ -563,6 +578,14 @@ public:
                 return "cannot send the rtp output";
             }
         }
+        if (config.output_sap) {
+            announcer_ = std::make_unique<sap::Announcer>();
+            if (!announcer_->open(*config.output_rtp, config.output_sap_name,
+                                  static_cast<std::uint8_t>(config.output_rtp_payload_type), config.resampler.output_rate_hz,
+                                  config.rtp_interface)) {
+                return "cannot announce the rtp output";
+            }
+        }
         if (!config.output_file.empty() &&
             !file_out_.open(path(config.output_file), static_cast<std::uint64_t>(config.file_max_mb) << 20)) {
             return "cannot write " + config.output_file;
@@ -615,6 +638,9 @@ public:
         }
         if (sender_) {
             sender_->send(out_left, out_right);
+        }
+        if (announcer_ && blocks_ % (5 * kBlocksPerSecond) == 0) {
+            announcer_->announce();
         }
         ++blocks_;
     }
@@ -872,6 +898,7 @@ private:
     std::unique_ptr<StereoResampler> resampler_;
     std::unique_ptr<tcp::Fanout> fanout_;
     std::unique_ptr<rtp::Sender> sender_;
+    std::unique_ptr<sap::Announcer> announcer_;
     RollingFile file_out_;
     double level_ = -120.0;
     std::uint64_t quiet_blocks_ = 0;

@@ -49,6 +49,27 @@ rtp::Bytes packet(std::uint16_t sequence, double level, std::uint32_t ssrc = 7) 
     return rtp::build(header, payload(level));
 }
 
+int test_sap() {
+    const std::string sdp = sap::description("Radio\r\nm=x", "239.69.0.1", 5004, 97, 48000, "192.0.2.1");
+    CHECK(sdp.find("s=Radiom=x\r\n") != std::string::npos);
+    CHECK(sdp.find("c=IN IP4 239.69.0.1/1\r\n") != std::string::npos);
+    CHECK(sdp.find("a=rtpmap:97 L24/48000/2\r\n") != std::string::npos);
+    const rtp::Bytes said = sap::packet(sdp, 0, false);
+    const rtp::Bytes gone = sap::packet(sdp, 0, true);
+    CHECK(said[0] == 0x20 && gone[0] == 0x24 && said[2] == gone[2] && said[3] == gone[3]);
+    CHECK(said.size() == 8 + 16 + sdp.size());
+
+    Config c;
+    const std::string base = "input = tone:1000\nchannels = 2\ninput_sample_rate_hz = 48000\noutput_sample_rate_hz = 48000\n";
+    CHECK(parse_config(base + "output_rtp = 239.69.0.1:5004\n", c).empty());
+    CHECK(!c.output_sap);  // off unless asked for
+    CHECK(parse_config(base + "output_rtp = 239.69.0.1:5004\noutput_sap = on\n", c).empty());
+    CHECK(c.output_sap);
+    CHECK(!parse_config(base + "output_sap = on\n", c).empty());
+    CHECK(!parse_config(base + "output_rtp = 127.0.0.1:5004\noutput_sap = on\n", c).empty());
+    return 0;
+}
+
 int test_assembler() {
     rtp::Assembler::Settings settings;
     settings.window = 3;
@@ -293,6 +314,7 @@ int main() {
     std::filesystem::remove_all(dir);
     std::filesystem::create_directories(dir);
     int result = test_settings();
+    result = result != 0 ? result : test_sap();
     result = result != 0 ? result : test_assembler();
     result = result != 0 ? result : test_assembler_gap_bound();
     result = result != 0 ? result : test_rtp_round_trip(dir);
