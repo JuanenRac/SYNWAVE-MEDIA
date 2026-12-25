@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.5] - SAP announcement of the multicast output
+
 - CI: the CodeQL actions are updated to their current revision.
 ### Added
 
