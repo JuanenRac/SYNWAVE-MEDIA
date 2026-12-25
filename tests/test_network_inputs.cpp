@@ -70,6 +70,39 @@ int test_sap() {
     return 0;
 }
 
+int test_sap_switch(const std::filesystem::path& dir) {
+    service::Config c;
+    const std::string base = "input = tone:1000\nchannels = 2\ninput_sample_rate_hz = 48000\noutput_sample_rate_hz = 48000\n";
+    {
+        CHECK(service::parse_config(base, c).empty());
+        service::Service s;
+        CHECK(s.open(c, dir.string()).empty());
+        CHECK(s.handle({{"action", "sap"}, {"value", "on"}}).find("rejected") != std::string::npos);  // nothing to announce
+        CHECK(s.status().find("\"sap\"") == std::string::npos);
+    }
+    CHECK(service::parse_config(base + "output_rtp = 239.69.0.1:5004\nsap_file = sap.txt\n", c).empty());
+    {
+        service::Service s;
+        CHECK(s.open(c, dir.string()).empty());
+        CHECK(s.status().find("\"sap\":false") != std::string::npos);
+        CHECK(s.handle({{"action", "sap"}, {"value", "maybe"}}).find("rejected") != std::string::npos);
+        CHECK(s.handle({{"action", "sap"}, {"value", "on"}}).find("completed") != std::string::npos);
+        CHECK(s.status().find("\"sap\":true") != std::string::npos);
+    }
+    {
+        service::Service s;  // the choice is kept
+        CHECK(s.open(c, dir.string()).empty());
+        CHECK(s.status().find("\"sap\":true") != std::string::npos);
+        CHECK(s.handle({{"action", "sap"}, {"value", "off"}}).find("completed") != std::string::npos);
+        CHECK(s.status().find("\"sap\":false") != std::string::npos);
+    }
+    c.output_sap = true;  // the choice made later wins over the settings file
+    service::Service s;
+    CHECK(s.open(c, dir.string()).empty());
+    CHECK(s.status().find("\"sap\":false") != std::string::npos);
+    return 0;
+}
+
 int test_assembler() {
     rtp::Assembler::Settings settings;
     settings.window = 3;
@@ -315,6 +348,7 @@ int main() {
     std::filesystem::create_directories(dir);
     int result = test_settings();
     result = result != 0 ? result : test_sap();
+    result = result != 0 ? result : test_sap_switch(dir);
     result = result != 0 ? result : test_assembler();
     result = result != 0 ? result : test_assembler_gap_bound();
     result = result != 0 ? result : test_rtp_round_trip(dir);
